@@ -1,7 +1,9 @@
 from camera import Camera
 from aruco import ArucoDetector
 from calibration import Calibration
+from background import BackgroundSubtractor
 import argparse
+import cv2 as cv
 
 def calibrate():
     cam = Camera()
@@ -17,9 +19,38 @@ def play():
     #TODO: Implement game logic using ArUco marker detection
     # Current code is just for testing features
     cam = Camera()
-    aruco_detector = ArucoDetector(cam)
-    while True:
-        aruco_detector.detect_markers_live()
+    cam.open()
+    cam.enable_undistortion()
+    detector = ArucoDetector()
+    bg = BackgroundSubtractor()
+    print("Clear the scene for background subtraction. Press 'b' to learn the background")
+    try:
+        while True:
+            frame = cam.get_current_frame()
+            gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
+
+            if bg.ready:
+                fg = bg.mask(frame)
+                corners, ids = detector.detect_markers(bg.apply(frame, fg))
+                cv.imshow('Foreground mask', fg)
+            else:
+                corners, ids = detector.detect_markers(gray) # no background yet: use full frame
+
+            display = frame.copy()
+            if ids is not None:
+                cv.aruco.drawDetectedMarkers(display, corners, ids)
+            cv.imshow("Game", display)
+
+            key = cv.waitKey(1) & 0xFF
+            if key == ord('b'):
+                bg.learn(frame)
+                print("Background learned.")
+            elif key == ord('q'):
+                break
+    finally:
+        cam.release()
+        cv.destroyAllWindows()
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="CV Final Project: Vision_Pong",
