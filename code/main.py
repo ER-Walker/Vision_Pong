@@ -32,18 +32,18 @@ def play():
             if bg.ready:
                 fg = bg.mask(frame)
                 corners, ids = detector.detect_markers(bg.apply(frame, fg))
+                display = bg.composite(frame, fg)
                 cv.imshow('Foreground mask', fg)
             else:
                 corners, ids = detector.detect_markers(gray) # no background yet: use full frame
-
-            display = frame.copy()
+                display = frame.copy()
             if ids is not None:
                 cv.aruco.drawDetectedMarkers(display, corners, ids)
             cv.imshow("Game", display)
 
             key = cv.waitKey(1) & 0xFF
             if key == ord('b'):
-                bg.learn(frame)
+                bg.learn(cam)
                 print("Background learned.")
             elif key == ord('q'):
                 break

@@ -1,6 +1,7 @@
 import cv2 as cv
 from cv2.typing import MatLike
 import numpy as np
+from camera import Camera
 
 class BackgroundSubtractor:
     def __init__(self, threshold: int = 30, kernel_size: int = 5):
@@ -14,7 +15,7 @@ class BackgroundSubtractor:
         blurred = cv.GaussianBlur(gray, (5, 5), 0)
         return blurred
 
-    def learn(self, camera, n_frames: int = 30, warmup: int = 10) -> None:
+    def learn(self, camera: Camera, n_frames: int = 30, warmup: int = 10) -> None:
         """Learn the background from the median of several undistorted frames."""
         for _ in range(warmup):
             camera.get_current_frame()
@@ -37,4 +38,9 @@ class BackgroundSubtractor:
         gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
         gray[m == 0] = 255
         return gray
-    
+
+    def composite(self, frame, m, color=(40,40,40)) -> MatLike:
+        """Return a color frame with the background filled with the specified color."""
+        composite_frame = np.full_like(frame, color)
+        composite_frame[m > 0] = frame[m > 0]
+        return composite_frame

@@ -1,7 +1,5 @@
 import cv2 as cv
-from camera import Camera
 from cv2.aruco import Dictionary
-from cv2.typing import MatLike
 import numpy as np
 
 
@@ -22,40 +20,16 @@ class ArucoDetector:
         self.parameters.cornerRefinementMethod = cv.aruco.CORNER_REFINE_SUBPIX
         self.detector = cv.aruco.ArucoDetector(self.dictionary, self.parameters)
 
-    # def detect_markers_live(self) -> None:
-    #     """Detects ArUco markers in the live camera feed.
-
-    #     This method captures frames from the camera, converts them to grayscale,
-    #     detects ArUco markers, and displays the original and detected frames.
-    #     Detected marker IDs are printed to the console.
-    #     """
-    #     try:
-    #         self.camera.enable_undistortion()
-    #         frame = self.camera.get_current_frame()
-    #         copy = frame.copy()
-    #         gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
-    #         corners, ids, _ = self.detector.detectMarkers(gray)
-    #         if ids is not None:
-    #             cv.aruco.drawDetectedMarkers(frame, corners, ids)
-    #             cv.imshow('Original Frame', copy)
-    #             cv.imshow('Detected ArUco Markers', frame)
-    #             cv.waitKey(1)
-    #             print(f"Detected marker IDs: {ids.flatten()}")
-    #     except Exception as e:
-    #         print(f"An error occurred: {e}")
-    #     finally:
-    #         cv.destroyAllWindows()
-
     def detect_markers(self, frame) -> tuple[list[np.ndarray], np.ndarray]:
         """Detects ArUco markers in a given frame.
 
         Args:
-            frame (MatLike): The input frame in which to detect markers.
+            frame (MatLike): A grayscale or BGR input frame.
 
         Returns:
             Tuple[List[np.ndarray], np.ndarray]: A tuple containing the detected corners and IDs.
         """
-        gray = cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
+        gray = frame if frame.ndim == 2 else cv.cvtColor(frame, cv.COLOR_BGR2GRAY)
         corners, ids, _ = self.detector.detectMarkers(gray)
         return corners, ids
   

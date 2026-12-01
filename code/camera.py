@@ -1,6 +1,6 @@
 import cv2 as cv
 import time
-from cv2.typing import MatLike, Size
+from cv2.typing import MatLike
 import numpy as np
 from pathlib import Path
 from calibration import Calibration, Undistorter
