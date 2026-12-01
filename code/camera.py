@@ -15,26 +15,54 @@ class Camera:
         self.undistorter = None
 
     def open(self) -> None:
-        """Open the camera for capturing if it not open already."""
+        """Open the camera for capturing if it not open already.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         if self.cap is None:
             self.cap = cv.VideoCapture(self.cam_index)
             self.cap.set(cv.CAP_PROP_FRAME_WIDTH, 800)
             self.cap.set(cv.CAP_PROP_FRAME_HEIGHT, 600)
 
     def release(self) -> None:
-        """Release the camera resource if it is open."""
+        """Release the camera resource if it is open.
+
+        Args:
+            None
+
+        Returns:
+            None
+        """
         if self.cap is not None:
             self.cap.release()
             self.cap = None
 
     def enable_undistortion(self, alpha: float = 0.0) -> None:
-        """Enable undistortion for the camera frames using the saved calibration parameters."""
+        """Enable undistortion for the camera frames using the saved calibration parameters.
+
+        Args:
+            alpha (float, optional): Free scaling parameter between 0 (crop) and 1 (keep all pixels). Defaults to 0.0.
+
+        Returns:
+            None
+        """
         mtx, dist, size = Calibration.load_calibration()
         self.size = tuple(int(v) for v in size)
         self.undistorter = Undistorter(mtx, dist, self.size, alpha)
 
     def get_current_frame(self, raw: bool = False) -> MatLike:
-        """Get the current frame from the camera."""
+        """Get the current frame from the camera.
+
+        Args:
+            raw (bool, optional): If True, return the raw frame without undistortion. Defaults to False.
+
+        Returns:
+            MatLike: The captured frame.
+        """
         if self.cap is None:
             self.open() 
         ret, frame = self.cap.read()
@@ -90,7 +118,14 @@ class Camera:
         return images
 
     def view_undistorted(self, alpha: float = 0.0) -> None:
-        """View the live camera feed with undistorted frames."""
+        """View the live camera feed with undistorted frames.
+
+        Args:
+            alpha (float, optional): Free scaling parameter between 0 (crop) and 1 (keep all pixels). Defaults to 0.0.
+
+        Returns:
+            None
+        """
         self.enable_undistortion(alpha)
         try:
             while True:
