@@ -10,10 +10,9 @@ def calibrate():
     images = cam.auto_capture((9, 6))
     chessboard_size = (9, 6)  # Example chessboard size
     square_size = 1.0  # Example square size in your preferred unit
-    # TODO: Correct square size once determine actual size
     Calibration.calibrate_camera(chessboard_size, square_size, images)
     print("Calibration successful. Parameters saved to file.")
-    cam.view_undistorted()
+    #cam.view_undistorted()
 
 def play():
     #TODO: Implement game logic using ArUco marker detection
