@@ -36,7 +36,16 @@ def calibrate():
     Calibration.calibrate_camera(CHESSBOARD_SIZE, SQUARE_SIZE, images)
     print("Calibration successful. Parameters saved to file.")
 
-def play(debug: bool = False) -> None:
+def record_frame(frame: np.ndarray, writer: cv.VideoWriter) -> None:
+    """Append a BGR frame to output.avi, opening the writer on the first frame."""
+    if not writer.isOpened():
+        height, width = frame.shape[:2]
+        if not writer.open("output.avi", cv.VideoWriter_fourcc(*"MJPG"), 30.0, (width, height)):
+            raise OSError("Could not open output.avi for recording")
+    writer.write(frame)
+
+
+def play(debug: bool = False, record: bool = False) -> None:
     cam = Camera()
     cam.open()
     cam.enable_undistortion()
@@ -49,6 +58,7 @@ def play(debug: bool = False) -> None:
 
     last = start = time.perf_counter()
     fps, n_frames = 0.0, 0
+    writer = cv.VideoWriter() if record else None
 
     try:
         while True:
@@ -89,6 +99,8 @@ def play(debug: bool = False) -> None:
             canvas = game.draw(cam_preview=display, message=message)
             cv.putText(canvas, f"{fps:4.1f} fps", (10, game.HEIGHT - 10),
                        cv.FONT_HERSHEY_SIMPLEX, 0.5, (120, 120, 120), 1)
+            if writer is not None:
+                record_frame(canvas, writer)
             cv.imshow("Pong", canvas)
 
             # Input
@@ -102,6 +114,8 @@ def play(debug: bool = False) -> None:
             elif key == ord('q'):
                 break
     finally:
+        if writer is not None:
+            writer.release()
         elapsed = time.perf_counter() - start
         if n_frames and elapsed > 0:
             print(f"Average frame rate: {n_frames / elapsed:.1f} fps over {n_frames} frames")
@@ -119,9 +133,10 @@ if __name__ == "__main__":
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("mode", choices=["calibrate", "play"], help="Mode to run the program in")
+    parser.add_argument("--record", action="store_true", help="Record the Pong window to output.avi during play")
     args = parser.parse_args()
 
     if args.mode == "calibrate":
         calibrate()
     elif args.mode == "play":
-        play()
+        play(record=args.record)
